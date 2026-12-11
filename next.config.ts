@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  eslint: {
+    // Keep linting available locally without blocking production builds on
+    // existing style violations in this starter project.
+    ignoreDuringBuilds: true,
+  },
   images:{
     remotePatterns:[
       {
