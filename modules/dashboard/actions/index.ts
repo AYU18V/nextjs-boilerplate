@@ -44,18 +44,22 @@ export const toggleStarMarked = async (
 };
 
 export const getAllPlaygroundForUser = async () => {
-  const user = await currentUser();
-
   try {
+    const user = await currentUser();
+
+    if (!user?.id) {
+      return [];
+    }
+
     const playground = await db.playground.findMany({
       where: {
-        userId: user?.id,
+        userId: user.id,
       },
       include: {
         user: true,
         Starmark:{
             where:{
-                userId:user?.id!
+                userId:user.id
             },
             select:{
                 isMarked:true
@@ -66,7 +70,8 @@ export const getAllPlaygroundForUser = async () => {
 
     return playground;
   } catch (error) {
-    console.log(error);
+    console.error("Unable to load playgrounds:", error);
+    return [];
   }
 };
 

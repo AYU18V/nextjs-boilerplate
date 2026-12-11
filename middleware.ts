@@ -1,4 +1,5 @@
 import NextAuth from "next-auth";
+import { NextResponse } from "next/server";
 
 import {
   DEFAULT_LOGIN_REDIRECT,
@@ -8,9 +9,8 @@ import {
 } from "@/routes";
 import authConfig from "./auth.config";
 
-const { auth } = NextAuth(authConfig);
-
-export default auth((req) => {
+const authMiddleware = process.env.AUTH_SECRET
+  ? NextAuth(authConfig).auth((req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
 
@@ -36,7 +36,10 @@ export default auth((req) => {
   }
 
   return null;
-});
+    })
+  : () => NextResponse.next();
+
+export default authMiddleware;
 
 export const config = {
   // copied from clerk
